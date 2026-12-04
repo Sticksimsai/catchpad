@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {appearance,marketLabel,liveActors,boundedPosition,species} from '../src/model.js';
+test('unverified or malformed events never earn an appearance',()=>{for(const event of [null,{stage:'Quantum'}, {verified:true,stage:'Quantum',id:'a',at:'bad'}])assert.equal(appearance({event}),0);assert.equal(appearance({event:{verified:true,stage:'Quantum',id:'a',at:'2026-12-04T12:00:00Z'}}),2);});
+test('preview selection is bounded and separate from live state',()=>{assert.equal(appearance({preview:true,previewStage:9}),3);assert.equal(appearance({previewStage:3}),0);assert.equal(appearance({preview:true,previewStage:NaN}),0);});
+test('missing prices never become zero or invented values',()=>{for(const v of [null,undefined,NaN,-5,'100'])assert.equal(marketLabel(v),'Unavailable');assert.equal(marketLabel(0),'$0');});
+test('only verified known species with mint identity enter a live roster',()=>{assert.equal(liveActors(species).length,0);assert.equal(liveActors([{slug:'pikachu',mint:'a'.repeat(32),launchVerified:true}]).length,1);assert.equal(liveActors(null).length,0);});
+test('roamers stay inside the habitat',()=>{for(let t=0;t<1000000;t+=1000)for(const s of species){const p=boundedPosition(s,t);assert.ok(p.x>=9&&p.x<=91&&p.y>=20&&p.y<=82);}});
